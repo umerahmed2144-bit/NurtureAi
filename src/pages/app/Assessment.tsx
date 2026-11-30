@@ -1,6 +1,6 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { AnimatePresence, motion } from 'framer-motion'
+import { motion } from 'framer-motion'
 import { useDemo } from '../../store/useDemoStore'
 import { ScreenHeader } from '../../components/ScreenHeader'
 import { EmptyState } from '../../components/EmptyState'
@@ -14,6 +14,7 @@ export function Assessment() {
   const [step, setStep] = useState(0)
   const [values, setValues] = useState<Record<string, 0 | 1 | 2 | 3>>({})
   const { t } = useT()
+  const locked = useRef(false) // one answer per question, however fast someone taps
 
   if (!activeChild) return <EmptyState title={t('No child selected')} body={t('Choose or create a child profile to see this.')} />
   const q = ASSESSMENT_QUESTIONS[step]
@@ -22,14 +23,16 @@ export function Assessment() {
   const progress = Math.round(((step + 1) / ASSESSMENT_QUESTIONS.length) * 100)
 
   const answer = (v: 0 | 1 | 2 | 3) => {
+    if (locked.current) return
+    locked.current = true
     const next = { ...values, [q.id]: v }
     setValues(next)
-    if (step < ASSESSMENT_QUESTIONS.length - 1) {
-      setTimeout(() => setStep(step + 1), 180)
-    } else {
+    setTimeout(() => {
+      locked.current = false
+      if (step < ASSESSMENT_QUESTIONS.length - 1) return setStep(step + 1)
       saveAssessment({ childId: activeChild.id, values: next, completedAt: new Date().toISOString() })
-      setTimeout(() => navigate('/app/dashboard'), 220)
-    }
+      navigate('/app/dashboard')
+    }, 220)
   }
 
   return (
@@ -42,12 +45,10 @@ export function Assessment() {
         </div>
       </div>
 
-      <AnimatePresence mode="wait">
         <motion.div
           key={q.id}
           initial={{ opacity: 0, x: 24 }}
           animate={{ opacity: 1, x: 0 }}
-          exit={{ opacity: 0, x: -24 }}
           transition={{ duration: 0.25 }}
           className="flex flex-col gap-5 px-5"
         >
@@ -80,11 +81,16 @@ export function Assessment() {
             })}
           </div>
 
+          {step > 0 && (
+            <button onClick={() => !locked.current && setStep(step - 1)} className="min-h-[44px] text-[14px] font-bold text-[var(--color-ink-soft)] underline underline-offset-4">
+              {t('Back')}
+            </button>
+          )}
+
           <p className="text-center text-xs font-semibold text-[var(--color-muted)]">
-            {t('These questions are co-designed with child-development professionals.')}
+            {t('Draft questions. A child psychologist will review them before launch.')}
           </p>
         </motion.div>
-      </AnimatePresence>
     </div>
   )
 }

@@ -5,7 +5,7 @@ const items = [
   { to: '/app', end: true, icon: '🏠', label: 'Home' },
   { to: '/app/dashboard', icon: '📊', label: 'Progress' },
   { to: '/app/report', icon: '📄', label: 'Report' },
-  { to: '/app/directory', icon: '🩺', label: 'Support' },
+  { to: '/app/profiles', icon: '👤', label: 'Profiles' },
 ]
 
 export function BottomNav() {

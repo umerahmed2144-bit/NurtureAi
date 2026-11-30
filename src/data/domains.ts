@@ -48,6 +48,8 @@ export const ASSESSMENT_QUESTIONS: AssessmentQuestion[] = [
   { id: 'attn_instr', domain: 'attention', text: 'Do they follow instructions without lots of reminders?' },
   { id: 'soc_peers', domain: 'social', text: 'Do they interact comfortably with other children?' },
   { id: 'soc_group', domain: 'social', text: 'Do they join in group activities happily?' },
+  { id: 'lang_express', domain: 'language', text: 'Can they explain what they want or feel in words?' },
+  { id: 'lang_follow', domain: 'language', text: 'Do they understand a story or a longer explanation?' },
   { id: 'hab_when', domain: 'learning_habits', text: 'Do they have a time of day when they focus best?' },
   { id: 'hab_distract', domain: 'learning_habits', text: 'Do they stay on task without getting distracted?' },
 ]

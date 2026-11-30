@@ -1,8 +1,9 @@
-import { useState } from 'react'
-import { Link, Outlet, useNavigate } from 'react-router-dom'
+import { useEffect, useRef, useState } from 'react'
+import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { PhoneFrame, StatusBar } from '../components/PhoneFrame'
 import { BottomNav } from '../components/BottomNav'
+import { TeacherNav } from '../components/TeacherNav'
 import { SaraStory } from '../demo/SaraStory'
 import { Mascot } from '../components/characters'
 import { useDemo } from '../store/useDemoStore'
@@ -11,10 +12,19 @@ import { LANGS } from '../data/strings'
 
 export function AppShell() {
   const [story, setStory] = useState(false)
-  const { resetDemo } = useDemo()
+  const { resetDemo, customChildren } = useDemo()
   const { lang, setLang } = useLang()
   const { t, rtl } = useT()
   const navigate = useNavigate()
+  const path = useLocation().pathname
+  const teacher = path.startsWith('/app/school')
+  const focused = /\/profiles\/(new|[^/]+\/edit)$/.test(path) // the profile maker has its own footer
+
+  // each screen used to inherit the last one's scroll position
+  const scroller = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    scroller.current?.scrollTo(0, 0)
+  }, [path])
 
   return (
     <div
@@ -54,6 +64,27 @@ export function AppShell() {
         </div>
 
         <div className="flex items-center gap-2">
+          {/* parent / teacher view switch */}
+          {!story && (
+            <div className="hidden overflow-hidden rounded-full bg-white shadow-[var(--shadow-card)] md:flex">
+              {[
+                { key: 'parent', label: t('👪 Parent'), to: '/app' },
+                { key: 'teacher', label: t('🧑‍🏫 Teacher'), to: '/app/school' },
+              ].map((r) => {
+                const on = (r.key === 'teacher') === teacher
+                return (
+                  <button
+                    key={r.key}
+                    onClick={() => navigate(r.to)}
+                    className="px-3 py-1.5 text-xs font-extrabold transition-colors"
+                    style={{ background: on ? 'var(--color-mango)' : 'transparent', color: on ? '#fff' : 'var(--color-ink-soft)' }}
+                  >
+                    {r.label}
+                  </button>
+                )
+              })}
+            </div>
+          )}
           {/* language switch */}
           <div className={`flex overflow-hidden rounded-full ${story ? 'bg-white/20' : 'bg-white shadow-[var(--shadow-card)]'}`}>
             {LANGS.map((l) => (
@@ -74,6 +105,14 @@ export function AppShell() {
 
           {!story && (
             <button
+              onClick={() => navigate('/app/profiles/new')}
+              className="hidden whitespace-nowrap rounded-full bg-[var(--color-brand)] px-3 py-2 text-xs font-bold text-white md:inline-flex"
+            >
+              {t('+ Make a profile')}
+            </button>
+          )}
+          {!story && (
+            <button
               onClick={() => setStory(true)}
               className="inline-flex whitespace-nowrap rounded-full bg-[var(--color-ink)] px-3 py-2 text-xs font-bold text-white sm:px-4"
             >
@@ -82,7 +121,11 @@ export function AppShell() {
             </button>
           )}
           <button
-            onClick={() => { resetDemo(); navigate('/app') }}
+            onClick={() => {
+              if (customChildren.length && !window.confirm(t('Reset the demo? Profiles made on this device: {n}. They will be deleted.', { n: customChildren.length }))) return
+              resetDemo()
+              navigate('/app')
+            }}
             className={`whitespace-nowrap rounded-full px-3 py-2 text-xs font-bold ${story ? 'bg-white/20 text-white' : 'bg-white text-[var(--color-ink-soft)] shadow-[var(--shadow-card)]'}`}
             title="Reset demo data"
           >
@@ -109,10 +152,10 @@ export function AppShell() {
         <div className="order-1 w-full sm:w-auto lg:order-2">
           <PhoneFrame dir={rtl ? 'rtl' : 'ltr'}>
             <StatusBar />
-            <div className="no-scrollbar flex-1 overflow-y-auto">
+            <div ref={scroller} className="no-scrollbar flex-1 overflow-y-auto">
               <Outlet />
             </div>
-            <BottomNav />
+            {teacher ? <TeacherNav /> : focused ? null : <BottomNav />}
           </PhoneFrame>
         </div>
 
@@ -120,6 +163,7 @@ export function AppShell() {
           <div className="order-3 hidden max-w-xs flex-col gap-4 lg:flex">
             <TipCard emoji="👆" title={t('Explore freely')} body={t('Tap the tiles, log a check-in, open the weekly report, every screen is live and driven by the same data.')} />
             <TipCard emoji="▶" title={t('Or run the story')} body={t('Hit “Guided story” for a scripted 6-step walkthrough of Sara’s journey, perfect for presenting.')} />
+            <TipCard emoji="🧑‍🏫" title={t('Try the teacher view')} body={t('Switch to “Teacher” to see how a teacher checks in on the whole class in about 30 seconds a week.')} />
             <TipCard emoji="🔒" title={t('Fully offline')} body={t('No internet, no login, no real child data. Everything runs on this laptop.')} />
           </div>
         )}

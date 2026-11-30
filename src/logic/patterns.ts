@@ -53,7 +53,7 @@ function blend(assessment: number | null, observed: number | null): number {
 }
 
 export function computeAreas(
-  child: Child,
+  _child: Child,
   observations: Observation[],
   assessment?: AssessmentAnswers,
 ): DevelopmentArea[] {
@@ -72,8 +72,8 @@ export function computeAreas(
     ansAvg(assessment, ['hab_when', 'hab_distract']),
     obs.length ? avg(obs.map((o) => homeworkScore(o.homework))) : null,
   )
-  // Language: not directly observed; lean on child profile (multilingual) + a strong default.
-  const language = child.languages.length > 1 ? 82 : 70
+  // Language is asked about, never inferred from how many languages a home speaks.
+  const language = blend(ansAvg(assessment, ['lang_express', 'lang_follow']), null)
   // Screen habits: lower hours -> higher score. 1h≈100, 4h≈30.
   const screen = obs.length ? clamp(120 - avg(obs.map((o) => o.screenHours)) * 24) : 55
 
@@ -91,7 +91,7 @@ export function computeAreas(
     attention: trendFor(obs.map((o) => focusScore(o.focus))),
     social: trendFor(obs.map((o) => moodScore(o.mood))),
     learning_habits: trendFor(obs.map((o) => homeworkScore(o.homework))),
-    language: 'up',
+    language: 'flat',
     // Trend on the health score (0-100), not raw hours, fewer hours = higher
     // score = improving = ↑. trendFor's threshold assumes a 0-100 scale.
     screen_habits: trendFor(obs.map((o) => clamp(120 - o.screenHours * 24))),
@@ -106,6 +106,17 @@ export function computeAreas(
     'screen_habits',
   ]
 
+  const answered = (ids: string[]) => ansAvg(assessment, ids) !== null
+  const seen = obs.length > 0
+  const measured: Record<DomainKey, boolean> = {
+    reading: seen || answered(['read_indep', 'read_words']),
+    attention: seen || answered(['attn_15', 'attn_instr']),
+    social: seen || answered(['soc_peers', 'soc_group']),
+    learning_habits: seen || answered(['hab_when', 'hab_distract']),
+    language: answered(['lang_express', 'lang_follow']),
+    screen_habits: seen,
+  }
+
   return order.map((key) => {
     const score = Math.round(clamp(scores[key]))
     const status = statusFromScore(score)
@@ -116,6 +127,7 @@ export function computeAreas(
       status,
       trend: trends[key],
       score,
+      measured: measured[key],
       blurb: blurbFor(key, status, trends[key]),
     }
   })
@@ -135,11 +147,11 @@ function blurbFor(key: DomainKey, status: StatusKey, trend: TrendKey): string {
     case 'screen_habits':
       return up
         ? 'Screen time is coming down week on week, nice progress.'
-        : 'Screen time is on the higher side.'
+        : status === 'strong' ? 'Screen time is in a comfortable range.' : 'Screen time is on the higher side.'
     case 'language':
-      return 'Comfortable across more than one language.'
+      return status === 'strong' ? 'Expresses and follows ideas comfortably.' : 'Growing in explaining and following ideas.'
     case 'social':
-      return 'Interacting comfortably and in good spirits.'
+      return status === 'strong' || status === 'developing' ? 'Interacting comfortably and in good spirits.' : 'Some harder social moments, worth a gentle look.'
     case 'learning_habits':
       return up ? 'Study routine is settling into a rhythm.' : 'Building a consistent study routine.'
   }
@@ -160,7 +172,7 @@ export function referralSignal(
   lang: Lang = 'en',
 ): ReferralSignal {
   const weeksObserved = weeksSpanned(observations)
-  const concern = areas.find((a) => a.status === 'attention' || (a.status === 'monitor' && a.trend !== 'up'))
+  const concern = areas.find((a) => a.measured && (a.status === 'attention' || (a.status === 'monitor' && a.trend !== 'up')))
 
   if (!concern || weeksObserved < 3) {
     return { triggered: false, weeksObserved }
@@ -185,4 +197,31 @@ function weeksSpanned(observations: Observation[]): number {
   const dates = observations.map((o) => new Date(o.date).getTime()).sort((a, b) => a - b)
   const days = (dates[dates.length - 1] - dates[0]) / 86400000
   return Math.max(1, Math.round(days / 7) + 1)
+}
+
+export interface OwnChange {
+  key: DomainKey
+  start: number
+  now: number
+}
+
+// Special-needs mode: the child's first check-ins against their latest ones.
+// No norms and no labels, only the child compared with the child.
+export function ownChanges(observations: Observation[]): OwnChange[] {
+  const obs = [...observations].sort((a, b) => a.date.localeCompare(b.date))
+  if (obs.length < 4) return []
+  const third = Math.max(1, Math.floor(obs.length / 3))
+  const first = obs.slice(0, third)
+  const last = obs.slice(-third)
+  const pair = (key: DomainKey, f: (o: Observation) => number): OwnChange => ({
+    key,
+    start: Math.round(clamp(avg(first.map(f)))),
+    now: Math.round(clamp(avg(last.map(f)))),
+  })
+  return [
+    pair('reading', (o) => o.readingMinutes * 4),
+    pair('attention', (o) => focusScore(o.focus)),
+    pair('social', (o) => moodScore(o.mood)),
+    pair('screen_habits', (o) => 120 - o.screenHours * 24),
+  ]
 }

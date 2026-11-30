@@ -30,7 +30,14 @@ export interface Child {
   interests: string[] // free tags, e.g. ['Animals', 'Drawing']
   concerns: DomainKey[]
   createdAt: string
+  temperament?: Temperament
+  bestTime?: BestTime
+  // true for profiles made in the app; the seeded story children stay read-only
+  custom?: boolean
 }
+
+export type Temperament = 'shy' | 'outgoing' | 'energetic' | 'calm'
+export type BestTime = 'morning' | 'afternoon' | 'evening'
 
 export type FocusLevel = 'poor' | 'ok' | 'good'
 export type SleepLevel = 'poor' | 'ok' | 'good'
@@ -64,6 +71,7 @@ export interface DevelopmentArea {
   status: StatusKey
   trend: TrendKey
   score: number // 0-100, for sparkline / bar
+  measured: boolean // false until the parent has answered or logged something for this area
   blurb: string
 }
 
@@ -112,4 +120,50 @@ export interface WeeklyReport {
   focusNext: string
   metrics: { label: string; value: string; delta: string; positive: boolean }[]
   referral?: string
+}
+
+// ---------- schools (teacher view)
+export type NoteTone = 'win' | 'watch'
+
+export interface TeacherNote {
+  id: string
+  studentId: string // classroom student id; Sara's is 'sara' so it links to her parent's app
+  noteKey: string // key into NOTE_CHIPS
+  date: string // ISO
+  teacher: string
+}
+
+export interface ClassStudent {
+  id: string
+  name: string
+  emoji: string
+  joined: boolean // family has joined NurtureAI through the class QR or WhatsApp link
+  linkedChildId?: string // a child profile in this demo
+}
+
+// ---------- special-needs mode
+export interface TherapyGoal {
+  id: string
+  emoji: string
+  text: string
+  from: string // who set it, e.g. 'Ms. Hina, speech therapist'
+  baseline: number // where the child started, out of `target`
+  current: number
+  target: number
+  days: boolean[] // practised on each of the last 7 days, oldest first
+}
+
+export interface TriggerLog {
+  id: string
+  date: string
+  before: string
+  what: string
+  helped: string
+}
+
+export interface SupportPlan {
+  needs: string[] // as told by the parent and the child's professionals, never inferred by the app
+  therapist?: string
+  goals: TherapyGoal[]
+  triggers: TriggerLog[]
 }

@@ -152,10 +152,6 @@ export const DICT: Record<string, [string, string]> = {
     'جانور کی تصویر بنائیں اور اس پر ایک نیا لفظ لکھیں۔',
     'Janwar ki tasveer banayein aur us par aik naya lafz likhein.',
   ],
-  'Sara is more engaged when learning connects to animals. This turns reading practice into a game about something she already loves.': [
-    'جب سیکھنے کا تعلق جانوروں سے ہو تو سارہ زیادہ دلچسپی لیتی ہے۔ یہ سرگرمی پڑھائی کی مشق کو اس کی پسندیدہ چیز کے کھیل میں بدل دیتی ہے۔',
-    'Jab seekhne ka talluq janwaron se ho to Sara zyada dilchaspi leti hai. Ye sargarmi parhai ki mashq ko us ki pasandeeda cheez ke khel mein badal deti hai.',
-  ],
   'Story Swap Read-Aloud': ['باری باری کہانی پڑھیں', 'Baari baari kahani parhein'],
   'You read one page, your child reads the next. Trading pages keeps the pressure low while building independent reading.': [
     'ایک صفحہ آپ پڑھیں، اگلا آپ کا بچہ۔ باری باری پڑھنے سے دباؤ کم رہتا ہے اور خود سے پڑھنے کی عادت بنتی ہے۔',
@@ -187,10 +183,6 @@ export const DICT: Record<string, [string, string]> = {
   ],
   'Play the “second half”, 6 more focused minutes.': ['“دوسرا ہاف” کھیلیں، مزید 6 منٹ توجہ سے کام۔', '“Doosra half” khelein, mazeed 6 minute tawajjoh se kaam.'],
   'Full-time whistle: mark the task done on the chart.': ['فُل ٹائم سیٹی: چارٹ پر کام مکمل کا نشان لگائیں۔', 'Full time seeti: chart par kaam mukammal ka nishan lagayein.'],
-  'Ahmed sustains attention better in short bursts. Framing focus time as match halves makes finishing feel like a win.': [
-    'احمد مختصر وقفوں میں بہتر توجہ دے پاتا ہے۔ کام کو میچ کے ہاف کی طرح رکھنے سے اسے مکمل کرنا جیت جیسا لگتا ہے۔',
-    'Ahmed mukhtasar waqfon mein behtar tawajjoh de pata hai. Kaam ko match ke half ki tarah rakhne se use mukammal karna jeet jaisa lagta hai.',
-  ],
   'Space Mission Countdown': ['خلائی مشن کاؤنٹ ڈاؤن', 'Space Mission Countdown'],
   'One task becomes a rocket launch, the work has to be finished before the countdown reaches lift-off.': [
     'ایک کام راکٹ لانچ بن جاتا ہے، کاؤنٹ ڈاؤن ختم ہونے سے پہلے کام مکمل کرنا ہے۔',
@@ -203,9 +195,9 @@ export const DICT: Record<string, [string, string]> = {
     'Launch se pehle kaam khatam karein aur rocket sticker “launch” karein.',
   ],
   'Log the mission as complete.': ['مشن کو مکمل کے طور پر درج کریں۔', 'Mission ko mukammal ke taur par darj karein.'],
-  'A visible countdown gives an end-point to aim for, which helps a child who often leaves tasks unfinished.': [
-    'نظر آنے والا کاؤنٹ ڈاؤن ایک واضح منزل دیتا ہے، جو اس بچے کی مدد کرتا ہے جو اکثر کام ادھورے چھوڑ دیتا ہے۔',
-    'Nazar aane wala countdown aik wazeh manzil deta hai, jo us bache ki madad karta hai jo aksar kaam adhooray chhor deta hai.',
+  'A visible countdown gives an end-point to aim for, which makes a task easier to finish.': [
+    'نظر آنے والی الٹی گنتی ایک ہدف دیتی ہے، اس سے کام مکمل کرنا آسان ہو جاتا ہے۔',
+    'Nazar aane wali ulti ginti aik hadaf deti hai, is se kaam mukammal karna aasan ho jata hai.',
   ],
   'Draw-the-Day Check-in': ['دن کی تصویر بنائیں', 'Din ki tasveer banayein'],
   'Your child draws one thing that happened with friends today and tells you the story of it.': [

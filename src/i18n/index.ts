@@ -1,8 +1,10 @@
 import type { Lang } from '../data/strings'
 import { DICT as APP_DICT } from './dict'
 import { DICT_LANDING } from './dict-landing'
+import { DICT_SCHOOLS } from './dict-schools'
+import { DICT_PROFILES } from './dict-profiles'
 
-const DICT: Record<string, [string, string]> = { ...APP_DICT, ...DICT_LANDING }
+const DICT: Record<string, [string, string]> = { ...APP_DICT, ...DICT_LANDING, ...DICT_SCHOOLS, ...DICT_PROFILES }
 
 export type Vars = Record<string, string | number>
 

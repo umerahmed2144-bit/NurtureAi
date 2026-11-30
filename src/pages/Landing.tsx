@@ -319,7 +319,7 @@ function Pricing() {
   const { t } = useT()
   const plans = [
     { name: 'Parents', icon: '👨‍👩‍👧', accent: 'brand', price: 'Freemium → PKR 1,000–2,000', unit: '/ month', features: ['AI personalized play', 'Full development dashboard', 'Weekly reports & insights', 'Professional referral directory'], note: 'Priced below a single tuition session.', highlight: true },
-    { name: 'Schools', icon: '🏫', accent: 'grape', price: 'PKR 1,500–3,000', unit: '/ student / year', features: ['Teacher observation portal', 'School-wide analytics', 'Bulk parent onboarding', 'Parent ↔ school ↔ NurtureAI loop'], note: '500 students ≈ PKR 1M / school / year.', highlight: false },
+    { name: 'Schools', icon: '🏫', accent: 'grape', price: 'PKR 450', unit: '/ student / year', features: ['Teacher observation portal', 'School-wide analytics', 'Bulk parent onboarding', 'Parent ↔ school ↔ NurtureAI loop'], note: 'Free pilot term first. Planned price.', highlight: false },
     { name: 'Professionals', icon: '🩺', accent: 'grass', price: 'Commission', unit: '/ booking', features: ['Pre-qualified referrals', 'Verified profile listing', 'Direct in-app booking', 'Listing & premium options'], note: 'Revenue aligned with successful referrals.', highlight: false },
   ]
   return (
@@ -373,7 +373,7 @@ function TrustGuardrail() {
         <div className="grid gap-3">
           {[
             { e: '🔒', t: 'Privacy first', d: 'Parental consent, encrypted storage, minimal data.' },
-            { e: '🧑‍⚕️', t: 'Expert-designed', d: 'Assessments co-developed with child-development professionals.' },
+            { e: '🧑‍⚕️', t: 'Expert-reviewed before launch', d: 'A child psychologist will review every question and activity.' },
             { e: '🌙', t: 'Conservative by design', d: 'Referrals only after weeks of consistent signals.' },
           ].map((x, i) => (
             <Rise key={x.t} delay={i * 0.07}>

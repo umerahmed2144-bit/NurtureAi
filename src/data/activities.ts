@@ -21,7 +21,7 @@ export const ACTIVITY_LIBRARY: Activity[] = [
       'Draw the animal and label it with one new word.',
     ],
     parentExplanation:
-      'Sara is more engaged when learning connects to animals. This turns reading practice into a game about something she already loves.',
+      '{name} loves animals, so this turns reading practice into a game about something already loved.',
   },
   {
     id: 'story-swap',
@@ -59,7 +59,7 @@ export const ACTIVITY_LIBRARY: Activity[] = [
       'Full-time whistle: mark the task done on the chart.',
     ],
     parentExplanation:
-      'Ahmed sustains attention better in short bursts. Framing focus time as match halves makes finishing feel like a win.',
+      '{name} loves football. Framing focus time as match halves makes finishing feel like a win.',
   },
   {
     id: 'countdown-mission',
@@ -78,7 +78,7 @@ export const ACTIVITY_LIBRARY: Activity[] = [
       'Log the mission as complete.',
     ],
     parentExplanation:
-      'A visible countdown gives an end-point to aim for, which helps a child who often leaves tasks unfinished.',
+      'A visible countdown gives an end-point to aim for, which makes a task easier to finish.',
   },
   {
     id: 'draw-the-day',
