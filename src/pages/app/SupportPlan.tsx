@@ -8,6 +8,7 @@ import { accentVars, Card, SectionTitle } from '../../components/ui'
 import { useT } from '../../components/lang'
 import { BEFORE_OPTS, HELPED_OPTS, ROUTINES, WHAT_OPTS } from '../../data/classroom'
 import { shareText } from '../../logic/share'
+import { ReadAloud } from '../../components/ReadAloud'
 import type { TriggerLog } from '../../data/types'
 
 const DAY = 86400000
@@ -49,7 +50,6 @@ export function SupportPlan() {
   const [draft, setDraft] = useState({ before: '', what: '', helped: '' })
   const [report, setReport] = useState(false)
   const [msg, setMsg] = useState('')
-  const [speak, setSpeak] = useState('')
 
   if (!activeChild) return <EmptyState title={t('No child selected')} body={t('Choose or create a child profile to see this.')} />
   if (!activePlan)
@@ -71,21 +71,6 @@ export function SupportPlan() {
   const earlier = plan.triggers.filter((x) => { const a = Date.now() - new Date(x.date).getTime(); return a >= 7 * DAY && a < 14 * DAY }).length
   const [topBefore, nBefore] = mostCommon(plan.triggers.map((x) => x.before))
   const [topHelped, nHelped] = mostCommon(plan.triggers.map((x) => x.helped))
-
-  const readAloud = () => {
-    const synth = window.speechSynthesis
-    const want = lang === 'ur' ? 'ur' : 'en'
-    const voice = synth?.getVoices().find((v) => v.lang.toLowerCase().startsWith(want))
-    // Roman Urdu read by an English voice is gibberish, so it is not attempted.
-    if (!synth || lang === 'roman' || !voice) return setSpeak(t('This device has no voice for this language. Read it together instead.'))
-    setSpeak('')
-    const u = new SpeechSynthesisUtterance(routine.story.map((x) => t(x)).join(' '))
-    u.voice = voice
-    u.lang = voice.lang
-    u.rate = 0.85
-    synth.cancel()
-    synth.speak(u)
-  }
 
   const shareNote = async () => {
     const lines = [
@@ -226,16 +211,7 @@ export function SupportPlan() {
               </motion.div>
             ))}
           </div>
-          <div className="mt-4 rounded-2xl bg-[var(--color-canvas)] p-3">
-            <p className="mb-1 text-[11px] font-extrabold uppercase tracking-wide text-[var(--color-muted)]">{t('Social story')}</p>
-            {routine.story.map((line, i) => (
-              <p key={i} className="font-semibold leading-relaxed" style={{ fontSize: fs(14) }}>{t(line)}</p>
-            ))}
-          </div>
-          <button onClick={readAloud} className="mt-3 w-full rounded-full bg-[var(--color-mango)] py-3 text-[14px] font-bold text-white">
-            🔊 {t('Read it aloud')}
-          </button>
-          {speak && <p role="status" className="mt-2 text-center text-[13px] font-bold text-[var(--color-ink-soft)]">{speak}</p>}
+          <ReadAloud lines={routine.story.map((x) => t(x))} recordKey={`${activeChild.id}:${routine.key}:${lang}`} fontSize={fs(14)} />
         </Card>
       </div>
 

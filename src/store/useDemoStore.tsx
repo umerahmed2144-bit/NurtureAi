@@ -9,6 +9,7 @@ import {
 } from 'react'
 import type { AssessmentAnswers, Child, Observation, SupportPlan, TeacherNote, TherapyGoal, TriggerLog } from '../data/types'
 import { seedAssessments, seedChildren, seedObservations, seedPlans, seedTeacherNotes } from './seed'
+import { clearRecordings } from '../logic/voice'
 
 // v4: profiles made by visitors, language questions, meeting summaries shared in the app.
 const KEY = 'nurtureai.demo.v4'
@@ -160,6 +161,7 @@ export function DemoProvider({ children }: { children: ReactNode }) {
 
   const clearProfiles = useCallback(() => {
     setState((s) => without(s, new Set(s.children.filter((c) => c.custom).map((c) => c.id))))
+    void clearRecordings() // parents' voice recordings leave with the profiles
   }, [])
 
   const shareSummary = useCallback((studentId: string) => {
@@ -210,6 +212,7 @@ export function DemoProvider({ children }: { children: ReactNode }) {
 
   const resetDemo = useCallback(() => {
     setState(freshState())
+    void clearRecordings()
   }, [])
 
   const value = useMemo<DemoContextValue>(() => {
